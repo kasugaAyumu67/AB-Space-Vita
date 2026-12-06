@@ -9,6 +9,14 @@
 
 #include <psp2/kernel/clib.h>
 #include <psp2/kernel/threadmgr.h>
+#include <psp2/io/fcntl.h>
+#include <psp2/io/stat.h>
+#include <stdarg.h>
+#include <string.h>
+
+#ifndef DATA_PATH
+#define DATA_PATH "ux0:data/"
+#endif
 
 #include <stdbool.h>
 #include <stdatomic.h>
@@ -29,6 +37,36 @@ static atomic_bool _log_mutex_ready = ATOMIC_VAR_INIT(false);
 static char buffer_a[2048];
 // Buffer B is used to compile the final log using the updated format string.
 static char buffer_b[2048];
+// Buffer C: copia de buffer_b sin códigos ANSI, para el archivo.
+static char buffer_c[2048];
+
+// Archivo de log en la carpeta de datos (se trunca en cada arranque).
+static SceUID _log_fd = -1;
+static atomic_bool _log_file_tried = ATOMIC_VAR_INIT(false);
+
+static void _log_file_write(const char *text) {
+    if (!atomic_load_explicit(&_log_file_tried, memory_order_relaxed)) {
+        atomic_store_explicit(&_log_file_tried, true, memory_order_relaxed);
+        _log_fd = sceIoOpen(DATA_PATH "log.txt",
+                            SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0666);
+    }
+    if (_log_fd < 0)
+        return;
+    sceIoWrite(_log_fd, text, strlen(text));
+}
+
+// Quita secuencias ESC[...m de buffer_b y las deja en buffer_c.
+static void _strip_ansi(const char *src, char *dst, size_t cap) {
+    size_t o = 0;
+    for (size_t i = 0; src[i] && o + 1 < cap; i++) {
+        if (src[i] == '\x1B') {
+            while (src[i] && src[i] != 'm') i++;
+            continue;
+        }
+        dst[o++] = src[i];
+    }
+    dst[o] = 0;
+}
 
 void _log_print(int t, const char* fmt, ...) {
     if (!atomic_load_explicit(&_log_mutex_ready, memory_order_relaxed)) {
@@ -75,6 +113,8 @@ void _log_print(int t, const char* fmt, ...) {
     sceClibVsnprintf(buffer_b, sizeof(buffer_b), buffer_a, list);
     va_end(list);
     sceClibPrintf(buffer_b);
+    _strip_ansi(buffer_b, buffer_c, sizeof(buffer_c));
+    _log_file_write(buffer_c);
 
     if (atomic_load_explicit(&_log_mutex_ready, memory_order_relaxed)) {
         sceKernelUnlockLwMutex(&_log_mutex, 1);

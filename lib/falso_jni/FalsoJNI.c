@@ -102,9 +102,22 @@ jclass FindClass(JNIEnv* env, const char* name) {
     //   2) Providing a valid pointer to a valid object so that it behaves
     //      normally in memory and can be freed.
 
-    jclass clazz = (jclass) strdup(name);
-    fjni_logv_dbg("[JNI] FindClass(%s): 0x%x", name, (int)clazz);
-    return clazz;
+    // Los nombres se guardan en una tabla y se reutilizan: antes cada llamada
+    // hacía strdup y nunca liberaba (fuga por frame si el juego busca clases a menudo).
+    static char *class_names[128];
+    static int class_count = 0;
+    for (int i = 0; i < class_count; i++) {
+        if (strcmp(class_names[i], name) == 0) {
+            fjni_logv_dbg("[JNI] FindClass(%s): 0x%x (cache)", name, (int)class_names[i]);
+            return (jclass) class_names[i];
+        }
+    }
+    char *copy = strdup(name);
+    if (class_count < (int)(sizeof(class_names) / sizeof(class_names[0]))) {
+        class_names[class_count++] = copy;
+    }
+    fjni_logv_dbg("[JNI] FindClass(%s): 0x%x", name, (int)copy);
+    return (jclass) copy;
 }
 
 jclass GetSuperclass(JNIEnv* env, jclass clazz) {
