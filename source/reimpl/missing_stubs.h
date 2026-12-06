@@ -1,8 +1,13 @@
 #pragma once
+#include <stddef.h>
 /* Imports que el .so del juego pide y el loader aún no implementa.
  * Los stubs registran su nombre en el log (l_warn) y devuelven un valor seguro.
  * sigsetjmp/siglongjmp no son stubs: apuntan a setjmp/longjmp en dynlib.c. */
-#include <sys/uio.h>
+/* El SDK de la Vita no trae sys/uio.h: se declara la estructura aquí. */
+struct stub_iovec {
+    void  *iov_base;
+    size_t iov_len;
+};
 
 int stub_fnmatch(void);
 int stub_getauxval(void);
@@ -20,4 +25,4 @@ int stub_pthread_rwlock_unlock(void);
 int stub_pthread_rwlock_wrlock(void);
 int stub_sigprocmask(void);
 int stub_statfs(void);
-int stub_writev(int fd, const struct iovec *iov, int iovcnt);
+int stub_writev(int fd, const struct stub_iovec *iov, int iovcnt);

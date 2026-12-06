@@ -29,7 +29,7 @@ int stub_sigprocmask(void)                          { STUB_LOG("sigprocmask");  
 int stub_statfs(void)                               { STUB_LOG("statfs");                               errno = ENOSYS; return -1; }
 
 /* writev real: el Vita no tiene writev, así que se hace con write() por cada bloque. */
-int stub_writev(int fd, const struct iovec *iov, int iovcnt) {
+int stub_writev(int fd, const struct stub_iovec *iov, int iovcnt) {
     ssize_t total = 0;
     for (int i = 0; i < iovcnt; i++) {
         if (iov[i].iov_len == 0)
