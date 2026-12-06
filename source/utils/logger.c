@@ -55,6 +55,14 @@ static void _log_file_write(const char *text) {
     sceIoWrite(_log_fd, text, strlen(text));
 }
 
+// Escribe un texto ya formateado (p. ej. de FalsoJNI) al log.txt, sin ANSI.
+// Se exporta para que lib/falso_jni pueda usarla.
+void _log_file_raw(const char *text) {
+    char clean[2048];
+    _strip_ansi(text, clean, sizeof(clean));
+    _log_file_write(clean);
+}
+
 // Quita secuencias ESC[...m de buffer_b y las deja en buffer_c.
 static void _strip_ansi(const char *src, char *dst, size_t cap) {
     size_t o = 0;
