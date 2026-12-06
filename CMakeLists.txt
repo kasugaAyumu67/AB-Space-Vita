@@ -97,6 +97,7 @@ set(SOURCES
     source/main.c
     source/abspace/driver.c
     source/reimpl/shark_compat.c
+    source/reimpl/missing_stubs.c
     source/dynlib.c
     source/java.c
     source/patch.c

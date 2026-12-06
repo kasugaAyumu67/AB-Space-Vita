@@ -56,6 +56,7 @@
 #include "reimpl/egl.h"
 #include "reimpl/time64.h"
 #include "reimpl/asset_manager.h"
+#include "reimpl/missing_stubs.h"
 
 #ifdef NDK_PORT
 #include <falso_ndk/FalsoNDK.h>
@@ -258,6 +259,25 @@ so_default_dynlib default_dynlib[] = {
         { "AAssetManager_fromJava", (uintptr_t)&ret1 },
         { "AAssetManager_open", (uintptr_t)&AAssetManager_open },
         { "AAssetManager_openDir", (uintptr_t)&AAssetManager_openDir },
+        { "fnmatch", (uintptr_t)&stub_fnmatch },
+        { "getauxval", (uintptr_t)&stub_getauxval },
+        { "geteuid", (uintptr_t)&stub_geteuid },
+        { "getpwuid", (uintptr_t)&stub_getpwuid },
+        { "inet_addr", (uintptr_t)&stub_inet_addr },
+        { "pathconf", (uintptr_t)&stub_pathconf },
+        { "pthread_cond_timedwait_monotonic", (uintptr_t)&stub_pthread_cond_timedwait_monotonic },
+        { "pthread_condattr_destroy", (uintptr_t)&stub_pthread_condattr_destroy },
+        { "pthread_condattr_init", (uintptr_t)&stub_pthread_condattr_init },
+        { "pthread_rwlock_destroy", (uintptr_t)&stub_pthread_rwlock_destroy },
+        { "pthread_rwlock_init", (uintptr_t)&stub_pthread_rwlock_init },
+        { "pthread_rwlock_rdlock", (uintptr_t)&stub_pthread_rwlock_rdlock },
+        { "pthread_rwlock_unlock", (uintptr_t)&stub_pthread_rwlock_unlock },
+        { "pthread_rwlock_wrlock", (uintptr_t)&stub_pthread_rwlock_wrlock },
+        { "sigprocmask", (uintptr_t)&stub_sigprocmask },
+        { "statfs", (uintptr_t)&stub_statfs },
+        { "writev", (uintptr_t)&stub_writev },
+        { "sigsetjmp", (uintptr_t)&setjmp }, // mismo mecanismo que setjmp
+        { "siglongjmp", (uintptr_t)&longjmp }, // mismo mecanismo que longjmp
 
         
 #ifdef NDK_PORT
