@@ -55,6 +55,8 @@ static void _log_file_write(const char *text) {
     sceIoWrite(_log_fd, text, strlen(text));
 }
 
+static void _strip_ansi(const char *src, char *dst, size_t cap);
+
 // Escribe un texto ya formateado (p. ej. de FalsoJNI) al log.txt, sin ANSI.
 // Se exporta para que lib/falso_jni pueda usarla.
 void _log_file_raw(const char *text) {
