@@ -17,17 +17,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake git wget p7zip-full tar patch make
+          sudo mkdir -p /usr/local/vitasdk
+          sudo chown "$USER":"$(id -gn "$USER")" /usr/local/vitasdk
 
       - name: Cachear VitaSDK-softfp
         id: vitasdk-cache
         uses: actions/cache@v4
         with:
           path: /usr/local/vitasdk
-          key: vitasdk-softfp-v3
+          key: vitasdk-softfp-v4
 
       - name: Instalar VitaSDK-softfp con vdpm
         if: steps.vitasdk-cache.outputs.cache-hit != 'true'
         env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git clone --depth 1 https://github.com/vitasdk-softfp/vdpm "$RUNNER_TEMP/vdpm"
@@ -36,6 +39,7 @@ jobs:
           export PATH="$VITASDK/bin:$PATH"
           ./bootstrap-vitasdk.sh
           ./install-all.sh
+          test -x "$VITASDK/bin/arm-vita-eabi-gcc" || { echo "::error::VitaSDK no se instaló correctamente"; exit 1; }
 
       - name: Configurar entorno de VitaSDK
         run: |
