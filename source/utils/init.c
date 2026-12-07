@@ -98,6 +98,20 @@ void soloader_init_all() {
     jni_init();
     l_success("FalsoJNI initialized.");
 
+    /* La .so cachea JavaVM/JNIEnv en JNI_OnLoad. so_initialize() solo ejecuta init_array,
+     * así que sin esta llamada esos globales quedan NULL y el primer (*env)->... de la .so
+     * (p.ej. FindClass) falla con env == NULL. */
+    {
+        typedef jint (*fn_onload)(JavaVM *, void *);
+        fn_onload onload = (fn_onload)so_symbol(&so_mod, "JNI_OnLoad");
+        if (onload) {
+            jint ver = onload(&jvm, NULL);
+            l_success("JNI_OnLoad ejecutado (retorno 0x%x).", (unsigned)ver);
+        } else {
+            l_warn("JNI_OnLoad no encontrado en la .so.\n");
+        }
+    }
+
 #ifndef NDK_PORT
     controls_init();
     l_success("Controls initialized.");
