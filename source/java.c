@@ -1,3 +1,4 @@
+#include <stdarg.h>
 #include <falso_jni/FalsoJNI.h>
 #include <falso_jni/FalsoJNI_Impl.h>
 #include <falso_jni/FalsoJNI_Logger.h>
@@ -6,7 +7,23 @@
  * JNI Methods
 */
 
-NameToMethodID nameToMethodId[] = {};
+/*
+ * com.rovio.fusion.Globals.getActivity() (static, devuelve Activity).
+ * El juego lo pide al arrancar; sin registrarlo GetStaticMethodID devuelve NULL
+ * y el motor sigue con un Activity nulo y entra en recursión nativa (stack overflow).
+ * Se devuelve un objeto falso no nulo; el id debe ser distinto de 0 (0 == NULL).
+ */
+static char g_activity_obj[64];
+
+static jobject get_activity(jmethodID id, va_list args) {
+    (void)id;
+    (void)args;
+    return (jobject)g_activity_obj;
+}
+
+NameToMethodID nameToMethodId[] = {
+    { 1, "getActivity", METHOD_TYPE_OBJECT },
+};
 
 MethodsBoolean methodsBoolean[] = {};
 MethodsByte methodsByte[] = {};
@@ -15,7 +32,9 @@ MethodsDouble methodsDouble[] = {};
 MethodsFloat methodsFloat[] = {};
 MethodsInt methodsInt[] = {};
 MethodsLong methodsLong[] = {};
-MethodsObject methodsObject[] = {};
+MethodsObject methodsObject[] = {
+    { 1, get_activity },
+};
 MethodsShort methodsShort[] = {};
 MethodsVoid methodsVoid[] = {};
 
